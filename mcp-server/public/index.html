@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mpay Config Generator</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #242734;
+      --border: #2e3241;
+      --accent: #6c5ce7;
+      --accent-light: #a29bfe;
+      --success: #00b894;
+      --warning: #fdcb6e;
+      --danger: #e17055;
+      --text: #dfe6e9;
+      --text-dim: #8395a7;
+      --text-bright: #ffffff;
+      --radius: 12px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────────── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header .logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-light);
+    }
+    header .logo span { color: var(--text-dim); font-weight: 400; }
+    header .badge {
+      background: var(--accent);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .5px;
+    }
+
+    /* ── Tabs ────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      gap: 0;
+    }
+    .tab {
+      padding: 12px 24px;
+      cursor: pointer;
+      color: var(--text-dim);
+      font-weight: 500;
+      font-size: 14px;
+      border-bottom: 2px solid transparent;
+      transition: all .2s;
+      user-select: none;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      color: var(--accent-light);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── Layout ──────────────────────────────────────── */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 32px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    /* ── Cards ───────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-bright);
+    }
+    .card-body { padding: 20px; }
+
+    /* ── Form Elements ──────────────────────────────── */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea { font-family: var(--mono); font-size: 13px; resize: vertical; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group { margin-bottom: 16px; }
+
+    /* ── Buttons ─────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 8px;
+      border: none;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: #5b4cdb; }
+    .btn-primary:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .btn-sm { padding: 6px 14px; font-size: 12px; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-success { background: var(--success); color: white; }
+
+    /* ── SQL Output ──────────────────────────────────── */
+    .sql-output {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 600px;
+      overflow-y: auto;
+      color: #c9d1d9;
+    }
+
+    /* ── Validation Badge ────────────────────────────── */
+    .validation-box {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .validation-box.valid {
+      background: rgba(0, 184, 148, .1);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+    .validation-box.invalid {
+      background: rgba(225, 112, 85, .1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+    .validation-box ul {
+      margin: 8px 0 0 18px;
+      color: var(--text);
+    }
+    .validation-box li { margin: 4px 0; }
+
+    /* ── Endpoint Builder ────────────────────────────── */
+    .endpoint-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .endpoint-card .ep-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .endpoint-card .ep-number {
+      background: var(--accent);
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .remove-ep {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+    }
+
+    /* ── Loading ──────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Scenario Cards ──────────────────────────────── */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 20px;
+    }
+    .scenario-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: border-color .2s;
+      cursor: pointer;
+    }
+    .scenario-card:hover { border-color: var(--accent); }
+    .scenario-card h3 {
+      font-size: 16px;
+      color: var(--accent-light);
+      margin-bottom: 8px;
+    }
+    .scenario-card p {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .scenario-card .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .scenario-card .tag {
+      background: var(--surface2);
+      color: var(--text-dim);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+    }
+    .scenario-card .tag.rest { color: var(--success); border: 1px solid var(--success); background: rgba(0,184,148,.08); }
+    .scenario-card .tag.soap { color: var(--warning); border: 1px solid var(--warning); background: rgba(253,203,110,.08); }
+    .scenario-card .tag.financial { color: var(--danger); border: 1px solid var(--danger); background: rgba(225,112,85,.08); }
+
+    /* ── Schema view ─────────────────────────────────── */
+    .schema-block {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: #8b949e;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    /* ── Refine Section ──────────────────────────────── */
+    .refine-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Toast ────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text);
+      z-index: 1000;
+      animation: slideIn .3s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .scenario-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">mpay <span>Config Generator</span></div>
+  <div class="badge">GROQ LLM</div>
+</header>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" data-tab="generate">⚡ Generate Config</div>
+  <div class="tab" data-tab="validate">🔍 Validate SQL</div>
+  <div class="tab" data-tab="schema">📋 Schema Reference</div>
+  <div class="tab" data-tab="scenarios">🧪 Test Scenarios</div>
+</div>
+
+<div class="container">
+
+  <!-- ═══════════════════ GENERATE TAB ═══════════════════ -->
+  <div class="panel active" id="panel-generate">
+    <div class="split">
+      <!-- Left: Form -->
+      <div>
+        <div class="card">
+          <div class="card-header">⚡ API Integration Details</div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label>API Name</label>
+                <input id="gen-name" placeholder="e.g. JazzCash Bill Payment" />
+              </div>
+              <div class="form-group">
+                <label>API Type</label>
+                <select id="gen-type">
+                  <option value="REST">REST</option>
+                  <option value="SOAP">SOAP</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Base URL</label>
+              <input id="gen-url" placeholder="e.g. https://api.jazzcash.com/v2" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Host ID</label>
+                <input id="gen-host" type="number" placeholder="e.g. 101" />
+              </div>
+              <div class="form-group">
+                <label>Queue Type</label>
+                <select id="gen-queue-type">
+                  <option value="">— None —</option>
+                  <option value="KAFKA">KAFKA</option>
+                  <option value="RABBIT">RABBIT</option>
+                  <option value="JMS">JMS</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Queue Name</label>
+              <input id="gen-queue-name" placeholder="e.g. bill-pay-queue" />
+            </div>
+
+            <!-- Endpoints -->
+            <div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px">
+              <label style="margin:0">Endpoints</label>
+              <button class="btn btn-secondary btn-sm" onclick="addEndpoint()">+ Add Endpoint</button>
+            </div>
+            <div id="endpoints-container"></div>
+
+            <div class="form-group">
+              <label>Additional Notes</label>
+              <textarea id="gen-notes" rows="3" placeholder="e.g. Uses OAuth2 token auth, token endpoint is /auth/token ..."></textarea>
+            </div>
+
+            <button class="btn btn-primary" id="btn-generate" onclick="generate()">
+              ⚡ Generate SQL Configuration
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Output -->
+      <div>
+        <div class="card">
+          <div class="card-header">📄 Generated SQL Script</div>
+          <div class="card-body">
+            <div id="gen-output" class="sql-output" style="min-height:300px;color:var(--text-dim);">
+              Generated SQL will appear here...
+            </div>
+            <div id="gen-validation"></div>
+            <div style="margin-top:14px;display:flex;gap:10px">
+              <button class="btn btn-secondary btn-sm" onclick="copySql()" id="btn-copy" style="display:none">📋 Copy SQL</button>
+              <button class="btn btn-secondary btn-sm" onclick="downloadSql()" id="btn-download" style="display:none">💾 Download .sql</button>
+            </div>
+
+            <!-- Refine -->
+            <div class="refine-section" id="refine-section" style="display:none">
+              <label>Refine — Tell the AI what to change</label>
+              <textarea id="refine-feedback" rows="2" placeholder="e.g. Change the timeout to 45000ms, add a reversal endpoint..."></textarea>
+              <button class="btn btn-primary btn-sm" style="margin-top:10px" id="btn-refine" onclick="refine()">
+                🔄 Refine Configuration
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ VALIDATE TAB ═══════════════════ -->
+  <div class="panel" id="panel-validate">
+    <div class="split">
+      <div>
+        <div class="card">
+          <div class="card-header">🔍 Paste SQL to Validate</div>
+          <div class="card-body">
+            <textarea id="val-sql" rows="20" placeholder="Paste your SQL INSERT scripts here..."></textarea>
+            <button class="btn btn-primary" style="margin-top:14px" id="btn-validate" onclick="validateSql()">
+              🔍 Validate Against Schema
+            </button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-header">📊 Validation Results</div>
+          <div class="card-body">
+            <div id="val-output" style="color:var(--text-dim);">Results will appear here...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SCHEMA TAB ═══════════════════ -->
+  <div class="panel" id="panel-schema">
+    <div class="card">
+      <div class="card-header">📋 mpay Database Schema Reference</div>
+      <div class="card-body">
+        <div id="schema-content" class="schema-block">Loading schema...</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="card-header">💡 Example Data</div>
+      <div class="card-body">
+        <div id="example-content" class="schema-block">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SCENARIOS TAB ═══════════════════ -->
+  <div class="panel" id="panel-scenarios">
+    <h2 style="margin-bottom:8px;color:var(--text-bright)">🧪 Test Scenarios</h2>
+    <p style="color:var(--text-dim);margin-bottom:24px;font-size:14px">Click any scenario to auto-fill the Generate form and run it.</p>
+    <div class="scenario-grid" id="scenario-grid"></div>
+  </div>
+
+</div>
+
+<script>
+// ── State ───────────────────────────────────────────────────────────────────────
+let currentSql = '';
+let currentRequirements = '';
+let endpointCount = 0;
+
+// ── Tabs ────────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Endpoints ───────────────────────────────────────────────────────────────────
+function addEndpoint(data = {}) {
+  endpointCount++;
+  const n = endpointCount;
+  const div = document.createElement('div');
+  div.className = 'endpoint-card';
+  div.id = 'ep-' + n;
+  div.innerHTML = `
+    <div class="ep-header">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="ep-number">${n}</div>
+        <span style="font-weight:600;font-size:13px">Endpoint ${n}</span>
+      </div>
+      <button class="remove-ep" onclick="this.closest('.endpoint-card').remove()">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Method</label>
+        <select class="ep-method">
+          <option value="POST" ${data.method==='POST'?'selected':''}>POST</option>
+          <option value="GET" ${data.method==='GET'?'selected':''}>GET</option>
+          <option value="PUT" ${data.method==='PUT'?'selected':''}>PUT</option>
+          <option value="DELETE" ${data.method==='DELETE'?'selected':''}>DELETE</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Path</label>
+        <input class="ep-path" value="${data.path||''}" placeholder="/bill/inquiry" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Operation Type</label>
+        <input class="ep-op" value="${data.operation_type||''}" placeholder="BILL_INQUIRY" />
+      </div>
+      <div class="form-group">
+        <label>Financial?</label>
+        <select class="ep-financial">
+          <option value="false" ${data.is_financial?'':'selected'}>No (Inquiry)</option>
+          <option value="true" ${data.is_financial?'selected':''}>Yes (Payment/Transfer)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Request Format</label>
+        <select class="ep-reqfmt">
+          <option value="JSON" ${data.request_format==='JSON'?'selected':''}>JSON</option>
+          <option value="XML" ${data.request_format==='XML'?'selected':''}>XML</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Response Format</label>
+        <select class="ep-resfmt">
+          <option value="JSON" ${data.response_format==='JSON'?'selected':''}>JSON</option>
+          <option value="XML" ${data.response_format==='XML'?'selected':''}>XML</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Request Body Fields (comma-separated)</label>
+      <input class="ep-fields" value="${data.request_body_fields||''}" placeholder="consumerNumber,companyCode,amount" />
+    </div>
+    <div class="form-group">
+      <label>Headers (JSON, optional)</label>
+      <input class="ep-headers" value='${data.headers||''}' placeholder='{"Content-Type":"application/json"}' />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Response Code Path</label>
+        <input class="ep-codepath" value="${data.response_code_path||''}" placeholder="$.responseCode" />
+      </div>
+      <div class="form-group">
+        <label>Success Code</label>
+        <input class="ep-successcode" value="${data.success_code||''}" placeholder="00" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Response Description Path</label>
+      <input class="ep-descpath" value="${data.response_description_path||''}" placeholder="$.responseMessage" />
+    </div>
+  `;
+  document.getElementById('endpoints-container').appendChild(div);
+}
+
+// Init with one endpoint
+addEndpoint();
+
+// ── Collect form ────────────────────────────────────────────────────────────────
+function collectForm() {
+  const endpoints = [];
+  document.querySelectorAll('.endpoint-card').forEach(card => {
+    let hdrs = card.querySelector('.ep-headers').value.trim();
+    endpoints.push({
+      method: card.querySelector('.ep-method').value,
+      path: card.querySelector('.ep-path').value,
+      operation_type: card.querySelector('.ep-op').value,
+      is_financial: card.querySelector('.ep-financial').value === 'true',
+      request_format: card.querySelector('.ep-reqfmt').value,
+      response_format: card.querySelector('.ep-resfmt').value,
+      request_body_fields: card.querySelector('.ep-fields').value,
+      headers: hdrs,
+      response_code_path: card.querySelector('.ep-codepath').value,
+      success_code: card.querySelector('.ep-successcode').value,
+      response_description_path: card.querySelector('.ep-descpath').value,
+    });
+  });
+
+  // Build natural-language requirements string
+  let req = `API Name: ${document.getElementById('gen-name').value}\n`;
+  req += `Base URL: ${document.getElementById('gen-url').value}\n`;
+  req += `API Type: ${document.getElementById('gen-type').value}\n`;
+  const hostId = document.getElementById('gen-host').value;
+  if (hostId) req += `Host ID: ${hostId}\n`;
+  const qType = document.getElementById('gen-queue-type').value;
+  if (qType) req += `Queue Type: ${qType}\n`;
+  const qName = document.getElementById('gen-queue-name').value;
+  if (qName) req += `Queue Name: ${qName}\n`;
+
+  req += `\nENDPOINTS:\n`;
+  endpoints.forEach((ep, i) => {
+    req += `\n  Endpoint ${i+1}: ${ep.method} ${ep.path}\n`;
+    req += `    Operation Type: ${ep.operation_type}\n`;
+    req += `    Request Format: ${ep.request_format}\n`;
+    req += `    Response Format: ${ep.response_format}\n`;
+    req += `    Request Body Fields: ${ep.request_body_fields}\n`;
+    req += `    Financial Transaction: ${ep.is_financial ? 'Yes' : 'No'}\n`;
+    if (ep.headers) req += `    Headers: ${ep.headers}\n`;
+    if (ep.response_code_path) req += `    Response Code Path: ${ep.response_code_path}\n`;
+    if (ep.response_description_path) req += `    Response Desc Path: ${ep.response_description_path}\n`;
+    if (ep.success_code) req += `    Success Code: ${ep.success_code}\n`;
+  });
+
+  const notes = document.getElementById('gen-notes').value;
+  if (notes) req += `\nAdditional Notes: ${notes}\n`;
+
+  return req;
+}
+
+// ── Generate ────────────────────────────────────────────────────────────────────
+async function generate() {
+  const requirements = collectForm();
+  currentRequirements = requirements;
+  const btn = document.getElementById('btn-generate');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generating...';
+
+  document.getElementById('gen-output').textContent = 'Calling Groq LLM...';
+  document.getElementById('gen-validation').innerHTML = '';
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requirements }),
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    currentSql = data.sql;
+    document.getElementById('gen-output').textContent = data.sql;
+    renderValidation('gen-validation', data.validation);
+    document.getElementById('btn-copy').style.display = '';
+    document.getElementById('btn-download').style.display = '';
+    document.getElementById('refine-section').style.display = '';
+  } catch (err) {
+    document.getElementById('gen-output').textContent = '❌ Error: ' + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '⚡ Generate SQL Configuration';
+  }
+}
+
+// ── Validate ────────────────────────────────────────────────────────────────────
+async function validateSql() {
+  const sql = document.getElementById('val-sql').value;
+  if (!sql.trim()) return;
+  const btn = document.getElementById('btn-validate');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Validating...';
+  document.getElementById('val-output').innerHTML = 'Validating...';
+
+  try {
+    const res = await fetch('/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sql }),
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    renderValidation('val-output', data.validation);
+  } catch (err) {
+    document.getElementById('val-output').innerHTML = '❌ Error: ' + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔍 Validate Against Schema';
+  }
+}
+
+// ── Refine ──────────────────────────────────────────────────────────────────────
+async function refine() {
+  const feedback = document.getElementById('refine-feedback').value;
+  if (!feedback.trim()) return;
+  const btn = document.getElementById('btn-refine');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Refining...';
+
+  try {
+    const res = await fetch('/api/refine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        original_requirements: currentRequirements,
+        generated_sql: currentSql,
+        feedback,
+      }),
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    currentSql = data.sql;
+    document.getElementById('gen-output').textContent = data.sql;
+    renderValidation('gen-validation', data.validation);
+    document.getElementById('refine-feedback').value = '';
+    toast('✅ Configuration refined successfully!');
+  } catch (err) {
+    toast('❌ ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔄 Refine Configuration';
+  }
+}
+
+// ── Validation Renderer ─────────────────────────────────────────────────────────
+function renderValidation(elementId, val) {
+  const el = document.getElementById(elementId);
+  if (!val) { el.innerHTML = ''; return; }
+
+  const isValid = val.valid === true;
+  let html = `<div class="validation-box ${isValid ? 'valid' : 'invalid'}">`;
+  html += `<strong>${isValid ? '✅ Valid' : '❌ Issues Found'}</strong>`;
+
+  if (val.issues && val.issues.length > 0) {
+    html += '<ul>';
+    val.issues.forEach(i => html += `<li>${i}</li>`);
+    html += '</ul>';
+  }
+  if (val.suggestions && val.suggestions.length > 0) {
+    html += '<div style="margin-top:10px;color:var(--warning)"><strong>💡 Suggestions:</strong></div><ul style="color:var(--text-dim)">';
+    val.suggestions.forEach(s => html += `<li>${s}</li>`);
+    html += '</ul>';
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ── Copy / Download ─────────────────────────────────────────────────────────────
+function copySql() {
+  navigator.clipboard.writeText(currentSql);
+  toast('📋 Copied to clipboard!');
+}
+function downloadSql() {
+  const blob = new Blob([currentSql], { type: 'text/sql' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mpay-config.sql';
+  a.click();
+  toast('💾 Downloaded mpay-config.sql');
+}
+
+// ── Toast ───────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ── Load Schema ─────────────────────────────────────────────────────────────────
+fetch('/api/schema')
+  .then(r => r.json())
+  .then(d => {
+    document.getElementById('schema-content').textContent = d.schema;
+    document.getElementById('example-content').textContent = d.example;
+  });
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// TEST SCENARIOS
+// ═══════════════════════════════════════════════════════════════════════════════
+const SCENARIOS = [
+  {
+    title: '1. JazzCash Bill Payment (REST / JSON)',
+    description: 'Classic bill payment integration with inquiry + payment endpoints. Tests: REST, JSON, financial vs non-financial, auto reversal, Kafka queue.',
+    tags: [{ label: 'REST', cls: 'rest' }, { label: 'Financial', cls: 'financial' }, { label: '2 endpoints', cls: '' }],
+    data: {
+      name: 'JazzCash Bill Payment',
+      url: 'https://api.jazzcash.com.pk/v2',
+      type: 'REST',
+      hostId: 101,
+      queueType: 'KAFKA',
+      queueName: 'jazzcash-bills',
+      notes: 'Uses HMAC-SHA256 signature in header. Company codes map to utility IDs.',
+      endpoints: [
+        { method: 'POST', path: '/bills/inquiry', operation_type: 'BILL_INQUIRY', is_financial: false, request_format: 'JSON', response_format: 'JSON', request_body_fields: 'consumerNumber,companyCode', headers: '{"Content-Type":"application/json","X-Signature":"{signature}"}', response_code_path: '$.responseCode', success_code: '00', response_description_path: '$.responseMessage' },
+        { method: 'POST', path: '/bills/payment', operation_type: 'BILL_PAYMENT', is_financial: true, request_format: 'JSON', response_format: 'JSON', request_body_fields: 'consumerNumber,companyCode,amount,tranAuthId,billMonth', headers: '{"Content-Type":"application/json","X-Signature":"{signature}"}', response_code_path: '$.responseCode', success_code: '00', response_description_path: '$.responseMessage' },
+      ],
+    },
+  },
+  {
+    title: '2. NADRA CNIC Verification (REST / XML)',
+    description: 'SOAP-like XML API over REST. Tests: XML request/response format, non-financial single endpoint, XPath response paths.',
+    tags: [{ label: 'REST', cls: 'rest' }, { label: 'XML', cls: 'soap' }, { label: '1 endpoint', cls: '' }],
+    data: {
+      name: 'NADRA CNIC Verification',
+      url: 'https://verify.nadra.gov.pk/api',
+      type: 'REST',
+      hostId: 202,
+      queueType: 'RABBIT',
+      queueName: 'nadra-verify-queue',
+      notes: 'XML request/response. Uses Basic Auth. CNIC should be 13 digits without dashes.',
+      endpoints: [
+        { method: 'POST', path: '/verify/cnic', operation_type: 'CNIC_VERIFICATION', is_financial: false, request_format: 'XML', response_format: 'XML', request_body_fields: 'cnicNumber,fullName,dateOfBirth', headers: '{"Content-Type":"application/xml","Authorization":"Basic {credentials}"}', response_code_path: '/Response/Code', success_code: '000', response_description_path: '/Response/Message' },
+      ],
+    },
+  },
+  {
+    title: '3. Easypaisa Funds Transfer (REST / JSON)',
+    description: 'Mobile wallet transfer with 3 endpoints: balance check, transfer, and status inquiry. Tests: multiple endpoint types, fund transfer operations.',
+    tags: [{ label: 'REST', cls: 'rest' }, { label: 'Financial', cls: 'financial' }, { label: '3 endpoints', cls: '' }],
+    data: {
+      name: 'Easypaisa Funds Transfer',
+      url: 'https://open-api.easypaisa.com/v3',
+      type: 'REST',
+      hostId: 303,
+      queueType: 'KAFKA',
+      queueName: 'easypaisa-transfer',
+      notes: 'OAuth2 Bearer token. Token endpoint: /auth/token. MSISDN format: 03XXXXXXXXX.',
+      endpoints: [
+        { method: 'POST', path: '/wallet/balance', operation_type: 'BALANCE_INQUIRY', is_financial: false, request_format: 'JSON', response_format: 'JSON', request_body_fields: 'msisdn,accountType', headers: '{"Content-Type":"application/json","Authorization":"Bearer {token}"}', response_code_path: '$.code', success_code: '0000', response_description_path: '$.message' },
+        { method: 'POST', path: '/wallet/transfer', operation_type: 'FUND_TRANSFER', is_financial: true, request_format: 'JSON', response_format: 'JSON', request_body_fields: 'senderMsisdn,receiverMsisdn,amount,purpose,tranAuthId', headers: '{"Content-Type":"application/json","Authorization":"Bearer {token}"}', response_code_path: '$.code', success_code: '0000', response_description_path: '$.message' },
+        { method: 'GET', path: '/wallet/transfer/status/{tranId}', operation_type: 'TRANSFER_STATUS', is_financial: false, request_format: 'JSON', response_format: 'JSON', request_body_fields: 'tranId', headers: '{"Content-Type":"application/json","Authorization":"Bearer {token}"}', response_code_path: '$.code', success_code: '0000', response_description_path: '$.message' },
+      ],
+    },
+  },
+  {
+    title: '4. SOAP Utility Payment (SOAP / XML)',
+    description: 'Full SOAP API integration. Tests: SOAP type, XML templates with namespace, enclosing tags, XPath response parsing.',
+    tags: [{ label: 'SOAP', cls: 'soap' }, { label: 'Financial', cls: 'financial' }, { label: 'XML', cls: 'soap' }],
+    data: {
+      name: 'WAPDA Electricity Payment',
+      url: 'https://ws.wapda.gov.pk/BillService',
+      type: 'SOAP',
+      hostId: 404,
+      queueType: 'JMS',
+      queueName: 'wapda-bill-jms',
+      notes: 'SOAP 1.2 with WS-Security. Envelope namespace: http://schemas.xmlsoap.org/soap/envelope/. Enclosing tag: <soapenv:Envelope>. Certificate-based auth.',
+      endpoints: [
+        { method: 'POST', path: '/BillService.svc', operation_type: 'BILL_INQUIRY', is_financial: false, request_format: 'XML', response_format: 'XML', request_body_fields: 'referenceNumber,companyCode,consumerNumber', headers: '{"Content-Type":"text/xml","SOAPAction":"BillInquiry"}', response_code_path: '/Envelope/Body/BillInquiryResponse/ResponseCode', success_code: '00', response_description_path: '/Envelope/Body/BillInquiryResponse/ResponseMessage' },
+        { method: 'POST', path: '/BillService.svc', operation_type: 'BILL_PAYMENT', is_financial: true, request_format: 'XML', response_format: 'XML', request_body_fields: 'referenceNumber,companyCode,consumerNumber,amount,tranAuthId,tranDate', headers: '{"Content-Type":"text/xml","SOAPAction":"BillPayment"}', response_code_path: '/Envelope/Body/BillPaymentResponse/ResponseCode', success_code: '00', response_description_path: '/Envelope/Body/BillPaymentResponse/ResponseMessage' },
+      ],
+    },
+  },
+  {
+    title: '5. Invalid/Broken Config (Negative Test)',
+    description: 'Deliberately broken configuration to test validation. Uses wrong column names, missing fields, bad FK. Paste the output into Validate tab.',
+    tags: [{ label: 'Negative Test', cls: 'financial' }, { label: 'Validation', cls: '' }],
+    data: {
+      name: 'Broken API Test',
+      url: 'https://broken.example.com',
+      type: 'REST',
+      hostId: 0,
+      queueType: '',
+      queueName: '',
+      notes: 'THIS IS A NEGATIVE TEST. After generating, manually corrupt the SQL (add fake columns, remove required fields) and paste into the Validate tab to test validation.',
+      endpoints: [
+        { method: 'POST', path: '/test', operation_type: 'TEST_OPERATION', is_financial: false, request_format: 'JSON', response_format: 'JSON', request_body_fields: 'field1,field2', headers: '', response_code_path: '$.code', success_code: '00', response_description_path: '$.msg' },
+      ],
+    },
+  },
+  {
+    title: '6. 1Link ATM / POS (REST / JSON)',
+    description: 'Card-based transaction API with authorization, capture, and reversal. Tests: 3-step card flow, multiple financial endpoints, reversal config.',
+    tags: [{ label: 'REST', cls: 'rest' }, { label: 'Financial', cls: 'financial' }, { label: '3 endpoints', cls: '' }],
+    data: {
+      name: '1Link Card Transactions',
+      url: 'https://api.1link.net.pk/v2',
+      type: 'REST',
+      hostId: 505,
+      queueType: 'KAFKA',
+      queueName: '1link-card-txn',
+      notes: 'ISO8583-based fields mapped to JSON. PAN should be masked in logs. Auth + Capture model.',
+      endpoints: [
+        { method: 'POST', path: '/card/authorize', operation_type: 'CARD_AUTH', is_financial: true, request_format: 'JSON', response_format: 'JSON', request_body_fields: 'pan,amount,currency,merchantId,terminalId,stan,rrn', headers: '{"Content-Type":"application/json","X-API-Key":"{apiKey}","X-Correlation-Id":"{corrId}"}', response_code_path: '$.responseCode', success_code: '00', response_description_path: '$.responseDescription' },
+        { method: 'POST', path: '/card/capture', operation_type: 'CARD_CAPTURE', is_financial: true, request_format: 'JSON', response_format: 'JSON', request_body_fields: 'authCode,amount,originalRrn,stan,rrn', headers: '{"Content-Type":"application/json","X-API-Key":"{apiKey}"}', response_code_path: '$.responseCode', success_code: '00', response_description_path: '$.responseDescription' },
+        { method: 'POST', path: '/card/reversal', operation_type: 'CARD_REVERSAL', is_financial: true, request_format: 'JSON', response_format: 'JSON', request_body_fields: 'originalRrn,originalStan,amount,reason', headers: '{"Content-Type":"application/json","X-API-Key":"{apiKey}"}', response_code_path: '$.responseCode', success_code: '00', response_description_path: '$.responseDescription' },
+      ],
+    },
+  },
+];
+
+// Render scenarios
+const grid = document.getElementById('scenario-grid');
+SCENARIOS.forEach((s, idx) => {
+  const card = document.createElement('div');
+  card.className = 'scenario-card';
+  card.innerHTML = `
+    <h3>${s.title}</h3>
+    <p>${s.description}</p>
+    <div class="tags">${s.tags.map(t => `<span class="tag ${t.cls}">${t.label}</span>`).join('')}</div>
+  `;
+  card.addEventListener('click', () => loadScenario(s));
+  grid.appendChild(card);
+});
+
+function loadScenario(s) {
+  // Switch to generate tab
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector('[data-tab="generate"]').classList.add('active');
+  document.getElementById('panel-generate').classList.add('active');
+
+  // Fill form
+  document.getElementById('gen-name').value = s.data.name;
+  document.getElementById('gen-url').value = s.data.url;
+  document.getElementById('gen-type').value = s.data.type;
+  document.getElementById('gen-host').value = s.data.hostId || '';
+  document.getElementById('gen-queue-type').value = s.data.queueType || '';
+  document.getElementById('gen-queue-name').value = s.data.queueName || '';
+  document.getElementById('gen-notes').value = s.data.notes || '';
+
+  // Clear and rebuild endpoints
+  document.getElementById('endpoints-container').innerHTML = '';
+  endpointCount = 0;
+  s.data.endpoints.forEach(ep => addEndpoint(ep));
+
+  toast('📋 Scenario loaded! Click Generate to run.');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

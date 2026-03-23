@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "mpay-config-generator": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["mcp-server/src/index.js"],
+      "env": {
+        "GROQ_API_KEY": "${env:GROQ_API_KEY}",
+        "GROQ_MODEL": "llama-3.3-70b-versatile"
+      }
+    }
+  }
+}
